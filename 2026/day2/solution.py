@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 
+import re
 import fileinput
 
 
@@ -25,22 +26,18 @@ def solve1(lines: list[str]) -> int:
 
 
 def solve2(lines: list[str]) -> int:
-    program = list(lines[0])
+    program = lines[0]
     pos = {c: i + 1 for i, c in enumerate("roygbv")}
     pos_len = len(pos)
 
     cur = "r"
     total_dist = 0
 
-    while program:
-        metric = lambda nxt: (
-            pos_len - pos[cur] + pos[nxt]
-            if pos[nxt] <= pos[cur]
-            else pos[nxt] - pos[cur]
-        )
-        nxt = max(program, key=metric)
-        program.remove(nxt)
+    metric = lambda nxt: (
+        pos_len - pos[cur] + pos[nxt] if pos[nxt] <= pos[cur] else pos[nxt] - pos[cur]
+    )
 
+    for nxt in sorted(program, key=metric, reverse=True):
         total_dist += metric(nxt)
         cur = nxt
 
